@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BinaryBuddy — The AI Learning Companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=5" />
+</head>
+<body>
+  <div class="bg-wallpaper-wrap" aria-hidden="true">
+    <div class="bg-wallpaper" id="bg-wallpaper">
+      <img
+        src="{{ url_for('static', filename='images/minecraft_wallpaper.jpg') }}?v=5"
+        alt=""
+        class="bg-wallpaper-img"
+      />
+    </div>
+    <div class="bg-sun-glow"></div>
+    <div class="bg-wallpaper-scrim"></div>
+    <div class="bg-particles" id="bg-particles"></div>
+  </div>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">BB</div>
+        <div>
+          <h1>BinaryBuddy</h1>
+          <p class="subtitle">The AI Learning Companion &middot; Teaches rather than simply tells</p>
+        </div>
+      </div>
+    </header>
+    <section class="card problem-banner" aria-label="Practice Problem">
+      <div class="problem-header">
+        <div>
+          <span class="pill pill-purple">Practice Problem</span>
+          <h2>Trace Binary Search on this sorted array</h2>
+        </div>
+        <div class="target-box" aria-label="Search Target">
+          <span class="target-label">Target</span>
+          <span class="target-value">{{ problem.target }}</span>
+        </div>
+      </div>
+
+      <div class="array-strip" role="list" aria-label="Sorted array with 0-based indices">
+        {% for val in problem.array %}
+        <div class="array-cell {% if val == problem.target %}is-target{% endif %}" role="listitem">
+          <span class="cell-value">{{ val }}</span>
+          <span class="cell-index">idx {{ loop.index0 }}</span>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="checklist-row">
+        <span class="checklist-title">Include in your explanation:</span>
+        <ul class="checklist-tags">
+          {% for item in problem.required_points %}
+          <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+    <main class="dashboard-grid">
+      <aside class="sidebar">
+        <section class="card" aria-label="Turn Progress">
+          <div class="card-title-row">
+            <h3>Run Progress</h3>
+            <span id="turn-counter-text" class="muted-text">Turn 0 of 3</span>
+          </div>
+
+          <div class="turn-stepper" aria-label="Learner turns">
+            <div class="step-dot" id="step-1">1</div>
+            <div class="step-line" id="line-1"></div>
+            <div class="step-dot" id="step-2">2</div>
+            <div class="step-line" id="line-2"></div>
+            <div class="step-dot" id="step-3">3</div>
+          </div>
+
+          <div class="status-metrics">
+            <div class="metric-chip">
+              <span>Hints Used</span>
+              <strong id="hint-count-text">0 / 2</strong>
+            </div>
+            <div class="metric-chip">
+              <span>Clarification</span>
+              <strong id="clarification-text">Available</strong>
+            </div>
+          </div>
+        </section>
+        <section class="card" aria-label="Progressive Hints">
+          <div class="card-title-row">
+            <h3>Visible Hints</h3>
+            <span class="pill pill-blue">Max 2</span>
+          </div>
+          <div id="hints-container" class="hints-list">
+            <p class="empty-state">No hints unlocked yet. Submit your explanation to get personalized feedback.</p>
+          </div>
+        </section>
+        <section id="summary-card" class="card summary-card hidden" aria-live="polite">
+          <div class="card-title-row">
+            <h3>Understanding Summary</h3>
+          </div>
+          <div id="assessment-badge" class="assessment-badge"></div>
+          <p id="assessment-explanation" class="summary-text"></p>
+
+          <div class="next-step-box">
+            <h4>Recommended Next Step</h4>
+            <p id="next-step-text"></p>
+          </div>
+        </section>
+        <section class="card concept-card" aria-label="Concept Card">
+          <div class="card-title-row">
+            <h3>Concept Card: {{ concept.title }}</h3>
+            <span class="pill pill-indigo">Source of Truth</span>
+          </div>
+          <p class="concept-summary">{{ concept.summary }}</p>
+          <ol class="concept-steps">
+            {% for step in concept.steps %}
+            <li>{{ step }}</li>
+            {% endfor %}
+          </ol>
+          <div class="complexity-grid">
+            <div><span>Time:</span> <code>{{ concept.complexity.time }}</code></div>
+            <div><span>Space:</span> <code>{{ concept.complexity.space }}</code></div>
+          </div>
+        </section>
+      </aside>
+      <section class="card chat-panel" aria-label="AI Tutor Chat">
+        <div class="chat-header">
+          <div>
+            <h3>AI Tutor Conversation</h3>
+            <p class="muted-text">Explain your reasoning step-by-step. Up to 3 turns per run.</p>
+          </div>
+          <span id="run-status-pill" class="pill pill-green">Active Run</span>
+        </div>
+
+        <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+
+        <form id="chat-form" class="chat-form">
+          <label for="learner-input" class="sr-only">Your Binary Search explanation</label>
+          <textarea
+            id="learner-input"
+            rows="3"
+            placeholder="Write your Binary Search trace here (e.g., Initial low = 0, high = 8. Iteration 1: mid = 4...)"
+          ></textarea>
+          <div class="chat-form-footer">
+            <span id="helper-note" class="muted-text">
+              Press Enter + Shift for a new line, or click Send Explanation.
+            </span>
+            <div class="chat-form-actions">
+              <button id="send-btn" class="btn btn-primary" type="submit">
+                Send Explanation
+              </button>
+              <button id="show-solution-btn" class="btn btn-secondary" type="button">
+                Show Solution
+              </button>
+              <button id="new-run-btn" class="btn btn-secondary" type="button">
+                Start New Run
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}?v=5"></script>
+</body>
+</html>
